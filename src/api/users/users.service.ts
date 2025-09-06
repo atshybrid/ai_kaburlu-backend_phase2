@@ -146,6 +146,20 @@ export const updateUser = async (id: string, user: UpdateUserDto) => {
 
 // Make delete operation more robust with a transaction.
 export const deleteUser = async (id: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    include: { role: true },
+  });
+
+  if (!user) {
+    throw new Error('User not found');
+  }
+
+  const protectedRoles = ['Superadmin', 'Language admin', 'News Desk Reproter', 'Citizen Reporter'];
+  if (user.role && protectedRoles.includes(user.role.name)) {
+    throw new Error(`User with role ${user.role.name} cannot be deleted.`);
+  }
+
   return await prisma.$transaction(async (tx) => {
     // Check if a profile exists to avoid errors on deletion.
     const userProfile = await tx.userProfile.findUnique({

@@ -23,9 +23,19 @@ model User {
   role             Role        @relation(fields: [roleId], references: [id])
   language         Language?   @relation(fields: [languageId], references: [id])
   profile          UserProfile?
-  articles         Article[]
-  articleHistories ArticleHistory[]
-  likes            Like[]
+  youtubeToken     YoutubeToken?
+}
+
+model YoutubeToken {
+  id           String    @id @default(cuid())
+  accessToken  String
+  refreshToken String?
+  expiryDate   DateTime?
+  channelId    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id])
 }
 
 model UserProfile {
@@ -120,13 +130,12 @@ model Category {
   iconUrl     String?
   isActive    Boolean   @default(true)
   order       Int
-  parentId    String?   
+  parentId    String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   parent      Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
   children    Category[] @relation("CategoryHierarchy")
   translations CategoryTranslation[]
-  articles    ArticleCategory[]
 }
 
 model CategoryTranslation {
@@ -142,68 +151,6 @@ model CategoryTranslation {
   @@unique([categoryId, languageId])
 }
 
-model Article {
-  id              String            @id @default(cuid())
-  title           String
-  content         String
-  authorId        String
-  status          ArticleStatus     @default(PENDING)
-  scheduledAt     DateTime?
-  publishedAt     DateTime?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  author          User              @relation(fields: [authorId], references: [id])
-  categories      ArticleCategory[]
-  history         ArticleHistory[]
-  likes           Like[]
-  comments        Comment[]
-}
-
-model ArticleCategory {
-  articleId  String
-  categoryId String
-  createdAt  DateTime @default(now())
-  article    Article  @relation(fields: [articleId], references: [id])
-  category   Category @relation(fields: [categoryId], references: [id])
-
-  @@id([articleId, categoryId])
-}
-
-model ArticleHistory {
-  id        String        @id @default(cuid())
-  articleId String
-  userId    String
-  action    HistoryAction
-  details   Json?
-  createdAt DateTime      @default(now())
-  article   Article       @relation(fields: [articleId], references: [id])
-  user      User          @relation(fields: [userId], references: [id])
-}
-
-model Like {
-  id        String   @id @default(cuid())
-  userId    String
-  articleId String
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
-  article   Article  @relation(fields: [articleId], references: [id])
-
-  @@unique([userId, articleId])
-}
-
-model Comment {
-  id        String   @id @default(cuid())
-  content   String
-  userId    String
-  articleId String
-  parentId  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  article   Article  @relation(fields: [articleId], references: [id])
-  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id])
-  replies   Comment[] @relation("CommentReplies")
-}
-
 model OtpLog {
   id           String   @id @default(cuid())
   mobileNumber String
@@ -212,6 +159,46 @@ model OtpLog {
   isVerified   Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+model RawShortArticle {
+  id           String   @id @default(uuid())
+  reporterId   String
+  categoryIds  Json
+  rawNewsBlock Json
+  location     Json
+  latitude     Float?
+  longitude    Float?
+  status       RawArticleStatus @default(DRAFT)
+  templateId   String?
+  newsTemplate Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  template     NewsTemplate? @relation(fields: [templateId], references: [id])
+}
+
+model RawShortArticleMedia {
+  id        String        @id @default(uuid())
+  title     String        @default("Untitled")
+  type      MediaType
+  provider  MediaProvider
+  url       String
+  format    String
+  metaData  Json?
+  createdAt DateTime      @default(now())
+}
+
+model NewsTemplate {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  template    Json
+  createdBy   String?
+  isDefault   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  rawArticles RawShortArticle[]
 }
 
 enum RoleName {
@@ -251,4 +238,21 @@ enum HistoryAction {
   CREATED
   UPDATED
   STATUS_CHANGED
+}
+
+enum RawArticleStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum MediaProvider {
+  YOUTUBE
+  S3
 }

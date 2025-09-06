@@ -13,22 +13,26 @@ import languagesRoutes from './api/languages/languages.routes';
 import statesRoutes from './api/states/states.routes';
 import rolesRoutes from './api/roles/roles.routes';
 import permissionsRoutes from './api/roles/permissions.routes';
+import roleModulesRoutes from './api/roles/role-modules.routes';
 import usersRoutes from './api/users/users.routes';
 import authRoutes from './api/auth/auth.routes';
 import otpRoutes from './api/auth/otp.routes';
-import articlesRoutes from './api/articles/articles.routes';
-import likesRoutes from './api/likes/likes.routes';
-import commentsRoutes from './api/comments/comments.routes';
 import locationsRoutes from './api/locations/locations.routes';
 import translateRoutes from './api/translate/translate.routes';
 import profileRoutes from './api/profiles/profiles.routes';
+import mediaRoutes from './api/media/media.routes';
+import rawShortArticlesRoutes from './api/raw-short-articles/raw-short-articles.routes';
+import newsTemplatesRoutes from './api/news-templates/news-templates.routes';
+import youtubeTokenRoutes from './api/youtube/youtube-token.routes';
+import youtubeRoutes from './api/youtube/youtube.routes';
 
 const app = express();
 
 const whitelist = [
     'http://localhost:3000',
     'http://localhost:8080',
-    'https://3000-firebase-kaburlu-1756890240371.cluster-edb2jv34dnhjisxuq5m7l37ccy.cloudworkstations.dev',
+    'https://3000-firebase-kaburlu-1757154048308.cluster-ulqnojp5endvgve6krhe7klaws.cloudworkstations.dev',
+    // 'https://3000-firebase-kaburlu-1756890240371.cluster-edb2jv34dnhjisxuq5m7l37ccy.cloudworkstations.dev',
     'https://app.kaburlumedia.com'
 ];
 
@@ -59,20 +63,24 @@ jwtStrategy(passport);
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // API Routes
-app.use('/api/articles', articlesRoutes);
-app.use('/api/likes', likesRoutes);
-app.use('/api/comments', commentsRoutes);
+app.use('/api', authRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/languages', languagesRoutes);
 app.use('/api/states', statesRoutes);
 app.use('/api/roles', rolesRoutes);
 app.use('/api/permissions', permissionsRoutes);
+app.use('/api', roleModulesRoutes);
 app.use('/api/users', usersRoutes);
-app.use('/api/auth', authRoutes);
 app.use('/api/auth', otpRoutes);
 app.use('/api/locations', locationsRoutes);
 app.use('/api/translate', translateRoutes);
 app.use('/api/profiles', profileRoutes);
+app.use('/api/media', mediaRoutes);
+app.use('/api/raw-short-articles', rawShortArticlesRoutes);
+app.use('/api/news-templates', newsTemplatesRoutes);
+app.use('/api', youtubeTokenRoutes);
+app.use('/api/youtube', youtubeRoutes);
+
 
 app.get('/api/protected', passport.authenticate('jwt', { session: false }), (req, res) => {
   res.json({ message: 'You are authorized to see this message' });

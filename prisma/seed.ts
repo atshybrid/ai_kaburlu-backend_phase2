@@ -1,4 +1,3 @@
-
 import { PrismaClient, RoleName, LocationType } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
@@ -284,8 +283,8 @@ async function main() {
     console.log('Seeding users...');
     const teluguLanguageId = languageMap['te'];
     const usersToCreate = [
-      { mobileNumber: '8282868389', mpin: '1947', roleName: RoleName.SUPER_ADMIN, languageId: null },
-      { mobileNumber: '9502337775', mpin: '1234', roleName: RoleName.LANGUAGE_ADMIN, languageId: teluguLanguageId },
+      { name: 'Super Admin', mobileNumber: '8282868389', mpin: '1947', roleName: RoleName.SUPER_ADMIN, languageId: null },
+      { name: 'Language Admin', mobileNumber: '9502337775', mpin: '1234', roleName: RoleName.LANGUAGE_ADMIN, languageId: teluguLanguageId },
     ];
 
     const saltRounds = 10;
@@ -293,6 +292,7 @@ async function main() {
         const hashedMpin = await bcrypt.hash(userData.mpin, saltRounds);
         await prisma.user.create({
             data: {
+                name: userData.name,
                 mobileNumber: userData.mobileNumber,
                 mpin: hashedMpin,
                 roleId: roleMap[userData.roleName],

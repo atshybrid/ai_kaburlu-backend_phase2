@@ -1,12 +1,11 @@
-
 import { IsString, IsNotEmpty } from 'class-validator';
 
-export class CreateLikeDto {
-  @IsNotEmpty()
+export class CreateYoutubeTokenDto {
   @IsString()
-  userId!: string;
+  @IsNotEmpty()
+  channelId: string;
 
-  @IsNotEmpty()
   @IsString()
-  articleId!: string;
+  @IsNotEmpty()
+  userId: string;
 }

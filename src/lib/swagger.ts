@@ -1,5 +1,7 @@
 
 import swaggerJSDoc from 'swagger-jsdoc';
+import { authSwagger } from '../api/auth/auth.swagger';
+import { mediaSwagger } from '../api/media/media.swagger';
 
 const swaggerDefinition = {
   openapi: '3.0.0',
@@ -10,7 +12,7 @@ const swaggerDefinition = {
   },
   servers: [
     {
-      url: 'https://3000-firebase-kaburlu-1756890240371.cluster-edb2jv34dnhjisxuq5m7l37ccy.cloudworkstations.dev',
+      url: 'https://3000-firebase-kaburlu-1757154048308.cluster-ulqnojp5endvgve6krhe7klaws.cloudworkstations.dev',
       description: 'Development server on Cloud Workstations',
     },
     {
@@ -36,7 +38,13 @@ const swaggerDefinition = {
     { name: 'Locations' },
     { name: 'Translate' },
     { name: 'Profiles' },
+    { name: 'Media' },
+    { name: 'RawShortArticle' },
   ],
+  paths: {
+    ...authSwagger.paths,
+    ...mediaSwagger.paths,
+  },
   components: {
     securitySchemes: {
       bearerAuth: {
@@ -46,6 +54,8 @@ const swaggerDefinition = {
       },
     },
     schemas: {
+      ...authSwagger.components.schemas,
+      ...mediaSwagger.components.schemas,
       Location: {
         type: 'object',
         properties: {
@@ -108,11 +118,11 @@ const swaggerDefinition = {
           maritalStatus: { type: 'string', description: 'Marital status of the user.', example: 'Single' },
           emergencyContactNumber: { type: 'string', description: 'Emergency contact phone number.', example: '+19876543210' },
           address: { type: 'object', description: 'A structured address object.', example: { street: "123 Main St", city: "Anytown" } },
-          stateId: { type: 'string', description: 'The ID of the user\'s state.', example: 'clx...' },
-          districtId: { type: 'string', description: 'The ID of the user\'s district.', example: 'clx...' },
-          assemblyId: { type: 'string', description: 'The ID of the user\'s assembly constituency.', example: 'clx...' },
-          mandalId: { type: 'string', description: 'The ID of the user\'s mandal.', example: 'clx...' },
-          villageId: { type: 'string', description: 'The ID of the user\'s village.', example: 'clx...' },
+          stateId: { type: 'string', description: "The ID of the user's state.", example: 'clx...' },
+          districtId: { type: 'string', description: "The ID of the user's district.", example: 'clx...' },
+          assemblyId: { type: 'string', description: "The ID of the user's assembly constituency.", example: 'clx...' },
+          mandalId: { type: 'string', description: "The ID of the user's mandal.", example: 'clx...' },
+          villageId: { type: 'string', description: "The ID of the user's village.", example: 'clx...' },
         },
       },
       ApiResponse: {
